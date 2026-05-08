@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TCS Interview Prep</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"/>
+  <!-- Marked.js for markdown parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <!-- Highlight.js for code syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0d14;
+      --surface: #111827;
+      --surface2: #1a2233;
+      --border: rgba(99,102,241,0.2);
+      --accent: #6366f1;
+      --accent2: #22d3ee;
+      --accent3: #a78bfa;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --radius: 12px;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; min-height:100vh; }
+
+    body::before {
+      content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+      background: radial-gradient(ellipse 70% 40% at 15% 5%, rgba(99,102,241,0.1) 0%, transparent 60%),
+                  radial-gradient(ellipse 50% 30% at 85% 90%, rgba(34,211,238,0.07) 0%, transparent 60%);
+    }
+
+    /* ── Top Nav ── */
+    .topnav {
+      position:sticky; top:0; z-index:100;
+      background:rgba(10,13,20,0.85); backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--border);
+      padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .nav-left { display:flex; align-items:center; gap:14px; }
+    .nav-title { font-size:16px; font-weight:700; color:var(--text); }
+    .nav-day-badge {
+      font-size:12px; padding:3px 10px; border-radius:100px;
+      background:rgba(99,102,241,0.15); border:1px solid var(--border); color:var(--accent3);
+    }
+
+    /* ── Progress Bar ── */
+    .day-progress {
+      background:var(--surface); border-bottom:1px solid var(--border);
+      padding:10px 24px; display:flex; align-items:center; gap:14px;
+    }
+    .progress-bar-sm { flex:1; height:6px; background:var(--surface2); border-radius:100px; overflow:hidden; }
+    .progress-fill-sm { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:100px; transition:width .6s; }
+    .progress-text { font-size:12px; color:var(--muted); white-space:nowrap; }
+    .progress-count { font-size:12px; font-weight:700; color:var(--green); }
+
+    /* ── Layout ── */
+    .layout { position:relative; z-index:1; max-width:900px; margin:0 auto; padding:36px 24px 80px; }
+
+    /* ── Markdown Content Styles ── */
+    .md-content h1 { font-size:2rem; font-weight:800; margin-bottom:8px;
+      background:linear-gradient(135deg,#fff 0%,var(--accent3) 60%,var(--accent2) 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .md-content h2 {
+      font-size:1.25rem; font-weight:700; margin:36px 0 16px;
+      color:var(--accent2); padding-bottom:10px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:8px;
+    }
+    .md-content h3 { font-size:1.05rem; font-weight:700; margin:24px 0 12px; color:var(--accent3); }
+    .md-content h4 { font-size:.95rem; font-weight:600; margin:18px 0 10px; color:var(--yellow); }
+    .md-content p { line-height:1.8; margin-bottom:14px; color:#cbd5e1; }
+    .md-content a { color:var(--accent2); text-decoration:none; }
+    .md-content a:hover { text-decoration:underline; }
+    .md-content strong { color:var(--text); font-weight:600; }
+    .md-content em { color:var(--muted); font-style:italic; }
+    .md-content hr { border:none; border-top:1px solid var(--border); margin:28px 0; }
+    .md-content blockquote {
+      border-left:3px solid var(--accent); background:rgba(99,102,241,0.08);
+      padding:14px 18px; border-radius:0 8px 8px 0; margin:16px 0; color:var(--muted);
+    }
+
+    /* ── Checkboxes ── */
+    .md-content ul { list-style:none; padding:0; margin-bottom:14px; }
+    .md-content ul li {
+      display:flex; align-items:flex-start; gap:10px; padding:8px 12px;
+      border-radius:8px; margin-bottom:4px; cursor:pointer; transition:.15s;
+      border:1px solid transparent; line-height:1.6;
+    }
+    .md-content ul li:hover { background:rgba(99,102,241,0.07); border-color:var(--border); }
+    .md-content ul li.checked { background:rgba(52,211,153,0.07); border-color:rgba(52,211,153,0.2); }
+    .md-content ul li.checked > .li-text { color:var(--muted); text-decoration:line-through; }
+    .checkbox-icon { width:18px; height:18px; border:2px solid var(--muted); border-radius:5px;
+      flex-shrink:0; margin-top:2px; display:flex; align-items:center; justify-content:center;
+      transition:.15s; font-size:11px; }
+    .checked .checkbox-icon { background:var(--green); border-color:var(--green); color:#000; }
+    
+    /* Individual Question Play Button */
+    .item-play-btn {
+      margin-left: auto; background: rgba(99,102,241,0.1); border: 1px solid var(--border);
+      color: var(--accent3); width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 10px;
+      cursor: pointer; transition: .2s; opacity: 0.4; flex-shrink: 0;
+    }
+    .md-content ul li:hover .item-play-btn { opacity: 1; }
+    .item-play-btn:hover { background: var(--accent); color: #fff; transform: scale(1.1); }
+    .item-play-btn.playing { background: var(--green); color: #000; opacity: 1; animation: pulse 1.5s infinite; }
+
+    /* Non-checkbox list items (nested/bullets inside code sections) */
+    .md-content ol { padding-left:24px; margin-bottom:14px; }
+    .md-content ol li { padding:4px 0; line-height:1.7; color:#cbd5e1; }
+
+    /* ── Code Blocks ── */
+    .md-content pre {
+      border-radius:var(--radius); margin:16px 0; overflow:auto;
+      border:1px solid var(--border); position:relative;
+    }
+    .md-content pre code { font-family:'Fira Code',monospace; font-size:13px; line-height:1.7; }
+    .md-content code:not(pre code) {
+      font-family:'Fira Code',monospace; font-size:12.5px;
+      background:rgba(99,102,241,0.12); border:1px solid rgba(99,102,241,0.2);
+      padding:2px 6px; border-radius:5px; color:var(--accent3);
+    }
+
+    /* ── Copy Button on Code ── */
+    .code-wrap { position:relative; }
+    .copy-btn {
+      position:absolute; top:10px; right:10px; padding:4px 10px; font-size:11px;
+      background:rgba(99,102,241,0.2); border:1px solid var(--border); border-radius:6px;
+      color:var(--muted); cursor:pointer; transition:.2s; z-index:2;
+    }
+    .copy-btn:hover { background:var(--accent); color:#fff; }
+
+    /* ── Loading / Error ── */
+    .loading { text-align:center; padding:80px 20px; }
+    .spinner { width:40px; height:40px; border:3px solid var(--border); border-top-color:var(--accent);
+      border-radius:50%; animation:spin 1s linear infinite; margin:0 auto 16px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .error-box { background:rgba(248,113,113,0.1); border:1px solid rgba(248,113,113,0.3);
+      border-radius:var(--radius); padding:24px; text-align:center; }
+
+    /* ── Audio Player Bar ── */
+    .audio-bar {
+      position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+      z-index:999; display:flex; align-items:center; gap:10px;
+      background:rgba(17,24,39,0.95); backdrop-filter:blur(20px);
+      border:1px solid var(--border); border-radius:100px;
+      padding:10px 20px; box-shadow:0 8px 40px rgba(0,0,0,0.5);
+      min-width:360px; transition:opacity .3s;
+    }
+    .audio-bar.hidden { opacity:0; pointer-events:none; }
+    .audio-btn {
+      width:36px; height:36px; border-radius:50%; border:none; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; font-size:15px;
+      transition:.2s; flex-shrink:0;
+    }
+    .audio-btn.play  { background:var(--accent); color:#fff; }
+    .audio-btn.play:hover { background:#4f46e5; transform:scale(1.1); }
+    .audio-btn.stop  { background:var(--surface2); color:var(--muted); }
+    .audio-btn.stop:hover { background:rgba(248,113,113,0.2); color:var(--red,#f87171); }
+    .audio-label { font-size:12px; color:var(--muted); white-space:nowrap; flex:1; min-width:0;
+      overflow:hidden; text-overflow:ellipsis; }
+    .audio-label strong { color:var(--accent2); }
+    .speed-select {
+      background:var(--surface2); border:1px solid var(--border); color:var(--text);
+      font-size:12px; padding:4px 8px; border-radius:20px; cursor:pointer; outline:none;
+    }
+    .audio-toggle {
+      position:fixed; bottom:24px; right:24px; z-index:1000;
+      width:44px; height:44px; border-radius:50%; border:1px solid var(--border);
+      background:var(--surface); color:var(--accent3); font-size:18px;
+      cursor:pointer; display:flex; align-items:center; justify-content:center;
+      box-shadow:0 4px 20px rgba(0,0,0,0.4); transition:.2s;
+    }
+    .audio-toggle:hover { background:var(--accent); color:#fff; border-color:var(--accent); }
+  </style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="nav-left">
+    <span class="nav-day-badge">Interview Tomorrow</span>
+    <span class="nav-title">TCS Quick Prep</span>
+  </div>
+</nav>
+
+<div class="day-progress">
+  <span class="progress-text">Preparation Progress:</span>
+  <div class="progress-bar-sm"><div class="progress-fill-sm" id="prog-fill" style="width:0%"></div></div>
+  <span class="progress-count" id="prog-count">0 / 0 done</span>
+</div>
+
+<div class="layout">
+  <div id="loading" class="loading">
+    <div class="spinner"></div>
+    <p style="color:var(--muted)">Loading your study notes...</p>
+  </div>
+  <div id="content" class="md-content" style="display:none"></div>
+</div>
+
+<!-- 🔊 Audio Toggle Button -->
+<button class="audio-toggle" id="audio-toggle" title="Text to Speech">🔊</button>
+
+<!-- 🔊 Audio Player Bar -->
+<div class="audio-bar hidden" id="audio-bar">
+  <button class="audio-btn play" id="tts-play" title="Play / Pause">▶</button>
+  <button class="audio-btn stop" id="tts-stop" title="Stop">⏹</button>
+  <span class="audio-label" id="tts-label"><strong>TTS</strong> Press ▶ to start reading</span>
+  <select class="speed-select" id="tts-speed">
+    <option value="0.75">0.75×</option>
+    <option value="1" selected>1×</option>
+    <option value="1.25">1.25×</option>
+    <option value="1.5">1.5×</option>
+    <option value="2">2×</option>
+  </select>
+</div>
+
+<script>
+const STORAGE_KEY = 'tcs_prep_checks';
+let checked = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+
+function saveChecks() { 
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...checked])); 
+}
+
+function updateProgress() {
+  const total = document.querySelectorAll('.is-checkable').length;
+  const done  = document.querySelectorAll('.is-checkable.checked').length;
+  const pct   = total ? Math.round((done / total) * 100) : 0;
+  
+  const progFill = document.getElementById('prog-fill');
+  const progCount = document.getElementById('prog-count');
+  
+  if (progFill) progFill.style.width = pct + '%';
+  if (progCount) progCount.textContent = `${done} / ${total} done`;
+}
+
+marked.setOptions({ breaks: true, gfm: true });
+
+async function loadMarkdown() {
+  try {
+    const res  = await fetch('notes.md');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+
+    const container = document.getElementById('content');
+    container.innerHTML = marked.parse(text);
+    document.getElementById('loading').style.display = 'none';
+    container.style.display = 'block';
+
+    let checkIdx = 0;
+    // Turn unordered list items into interactive checkable tasks
+    container.querySelectorAll('ul > li').forEach(li => {
+      const idx = checkIdx++;
+      const wasChecked = checked.has(idx);
+
+      const labelText = li.innerHTML.trim();
+      li.innerHTML = `
+        <span class="checkbox-icon">${wasChecked ? '✓' : ''}</span>
+        <div class="li-text">${labelText}</div>
+        <button class="item-play-btn" title="Read this">▶</button>
+      `;
+      li.dataset.idx = idx;
+      li.classList.add('is-checkable');
+      if (wasChecked) li.classList.add('checked');
+
+      // Click to toggle checkbox
+      li.addEventListener('click', (e) => {
+        if (e.target.closest('.item-play-btn')) return;
+        // Don't toggle if clicking inside a code block
+        if (e.target.closest('pre') || e.target.closest('code') || e.target.closest('.copy-btn')) return;
+        
+        const i = parseInt(li.dataset.idx);
+        if (checked.has(i)) { 
+          checked.delete(i); 
+          li.classList.remove('checked'); 
+          li.querySelector('.checkbox-icon').textContent = ''; 
+        } else { 
+          checked.add(i);    
+          li.classList.add('checked');    
+          li.querySelector('.checkbox-icon').textContent = '✓'; 
+        }
+        saveChecks();
+        updateProgress();
+      });
+
+      // TTS Play button
+      const pBtn = li.querySelector('.item-play-btn');
+      pBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (pBtn.classList.contains('playing')) {
+          synth.cancel(); 
+        } else {
+          speakItem(li.querySelector('.li-text'), pBtn);
+        }
+      });
+    });
+
+    container.querySelectorAll('pre code').forEach(block => {
+      hljs.highlightElement(block);
+      const pre  = block.parentElement;
+      const wrap = document.createElement('div');
+      wrap.className = 'code-wrap';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      const btn = document.createElement('button');
+      btn.className = 'copy-btn';
+      btn.textContent = 'Copy';
+      btn.addEventListener('click', () => {
+        navigator.clipboard.writeText(block.textContent).then(() => {
+          btn.textContent = '✓ Copied'; setTimeout(() => btn.textContent = 'Copy', 1500);
+        });
+      });
+      wrap.appendChild(btn);
+    });
+
+    updateProgress();
+
+  } catch (err) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+    document.getElementById('content').innerHTML = `
+      <div class="error-box">
+        <p>⚠️ Could not load notes.md</p>
+        <p>Ensure you are running via a local server (e.g., Live Server, Python HTTP server).</p>
+      </div>`;
+  }
+}
+
+loadMarkdown();
+
+// ── 🔊 Text-to-Speech Engine ──
+const synth = window.speechSynthesis;
+let ttsUtterance = null;
+let ttsPlaying = false;
+let ttsPaused  = false;
+
+const audioBar    = document.getElementById('audio-bar');
+const audioToggle = document.getElementById('audio-toggle');
+const playBtn     = document.getElementById('tts-play');
+const stopBtn     = document.getElementById('tts-stop');
+const ttsLabel    = document.getElementById('tts-label');
+const ttsSpeed    = document.getElementById('tts-speed');
+
+audioToggle.addEventListener('click', () => {
+  audioBar.classList.toggle('hidden');
+  audioToggle.textContent = audioBar.classList.contains('hidden') ? '🔊' : '🔇';
+});
+
+function getReadableText() {
+  const container = document.getElementById('content');
+  if (!container) return '';
+  const clone = container.cloneNode(true);
+  clone.querySelectorAll('pre, code, .hljs, .code-wrap').forEach(el => el.remove());
+  clone.querySelectorAll('.copy-btn, .checkbox-icon, .item-play-btn').forEach(el => el.remove());
+
+  let text = '';
+  clone.querySelectorAll('h1,h2,h3,h4,p,li,blockquote').forEach(el => {
+    let t = el.innerText || el.textContent || '';
+    t = t.replace(/[✅❌⚠️🏭💻📘🔗⭐📄]/g, '').replace(/\s{2,}/g, ' ').trim();
+    if (t.length > 3) text += t + '. ';
+  });
+  return text.replace(/\.\s*\.\s*/g, '. ').trim();
+}
+
+function speakItem(input, btnEl) {
+  ttsStop();
+  synth.cancel();
+  
+  let rawText = "";
+  if (typeof input === 'string') rawText = input;
+  else if (input instanceof HTMLElement) {
+    const clone = input.cloneNode(true);
+    clone.querySelectorAll('pre, code, .hljs, .code-wrap, .item-play-btn').forEach(el => el.remove());
+    rawText = clone.textContent;
+  }
+
+  let t = rawText.replace(/[✅❌⚠️🏭💻📘🔗⭐📄]/g, '').replace(/\s{2,}/g, ' ').trim();
+  const utter = new SpeechSynthesisUtterance(t);
+  utter.rate = parseFloat(ttsSpeed.value);
+  utter.lang = 'en-US';
+  
+  utter.onstart = () => {
+    btnEl.classList.add('playing');
+    btnEl.textContent = '⏸';
+  };
+  utter.onend = () => {
+    btnEl.classList.remove('playing');
+    btnEl.textContent = '▶';
+  };
+  utter.onerror = () => {
+    btnEl.classList.remove('playing');
+    btnEl.textContent = '▶';
+  };
+
+  synth.speak(utter);
+}
+
+let sentences = [];
+let currentChunk = 0;
+const TTS_STORAGE_KEY = 'tts_progress_tcs';
+
+function loadTTSProgress() {
+  const saved = localStorage.getItem(TTS_STORAGE_KEY);
+  currentChunk = saved !== null ? parseInt(saved, 10) : 0;
+}
+function saveTTSProgress() {
+  localStorage.setItem(TTS_STORAGE_KEY, currentChunk);
+}
+
+function speakNextChunk() {
+  if (currentChunk >= sentences.length) {
+    ttsPlaying = false; ttsPaused = false;
+    playBtn.textContent = '▶';
+    ttsLabel.innerHTML = '<strong>✅ Done!</strong> Press ▶ to replay';
+    currentChunk = 0; saveTTSProgress();
+    return;
+  }
+
+  ttsUtterance = new SpeechSynthesisUtterance(sentences[currentChunk].trim());
+  ttsUtterance.rate  = parseFloat(ttsSpeed.value);
+  ttsUtterance.lang  = 'en-US';
+
+  ttsUtterance.onstart = () => {
+    ttsPlaying = true; ttsPaused = false;
+    playBtn.textContent = '⏸';
+    ttsLabel.innerHTML = `<strong>🔊 Reading</strong> [${currentChunk + 1}/${sentences.length}]`;
+  };
+
+  ttsUtterance.onend = () => {
+    if (ttsPlaying && !ttsPaused) {
+      currentChunk++; saveTTSProgress(); speakNextChunk();
+    }
+  };
+
+  synth.speak(ttsUtterance);
+}
+
+function ttsPlay() {
+  if (ttsPaused) {
+    ttsPaused = false; ttsPlaying = true;
+    playBtn.textContent = '⏸';
+    speakNextChunk();
+    return;
+  }
+
+  synth.cancel();
+  const text = getReadableText();
+  if (!text) return;
+  
+  sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+  loadTTSProgress();
+  if (currentChunk >= sentences.length) currentChunk = 0;
+  speakNextChunk();
+}
+
+function ttsPause() {
+  if (synth.speaking && !synth.paused) {
+    synth.cancel();
+    ttsPaused = true; ttsPlaying = false;
+    playBtn.textContent = '▶';
+    ttsLabel.innerHTML = '<strong>⏸ Paused</strong>';
+  }
+}
+
+function ttsStop() {
+  synth.cancel();
+  ttsPlaying = false; ttsPaused = false;
+  playBtn.textContent = '▶';
+  ttsLabel.innerHTML = `<strong>TTS</strong> Stopped`;
+}
+
+playBtn.addEventListener('click', () => { ttsPlaying ? ttsPause() : ttsPlay(); });
+stopBtn.addEventListener('click', ttsStop);
+ttsSpeed.addEventListener('change', () => { if (ttsPlaying || ttsPaused) { ttsStop(); ttsPlay(); } });
+window.addEventListener('beforeunload', () => synth.cancel());
+
+</script>
+</body>
+</html>
